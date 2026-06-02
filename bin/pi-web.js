@@ -32,12 +32,14 @@ const { values: cliArgs } = parseArgs({
   options: {
     port:     { type: "string", short: "p" },
     hostname: { type: "string", short: "H" },
+    dir:      { type: "string", short: "d" },
   },
   strict: false,
 });
 
 const port     = cliArgs.port     ?? process.env.PORT     ?? "30141";
 const hostname = cliArgs.hostname ?? process.env.HOSTNAME ?? null;
+const dir      = cliArgs.dir      ?? process.env.DIR      ?? null;
 
 if (!fs.existsSync(nextDir)) {
   console.error("Build artifacts not found. Please report this issue.");
@@ -49,10 +51,15 @@ if (hostname) nextArgs.push("-H", hostname);
 
 // Always run next's JS entry with node directly — avoids .bin symlink issues
 // and path-with-spaces problems on Windows when shell: true is used.
+const env = { ...process.env };
+if (dir) {
+  env.DIR = dir;
+}
+
 const child = spawn(process.execPath, [nextBin, ...nextArgs], {
   cwd: pkgDir,
   stdio: ["inherit", "pipe", "inherit"],
-  env: { ...process.env },
+  env,
 });
 
 let browserOpened = false;

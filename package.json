@@ -1,6 +1,6 @@
 {
   "name": "@agegr/pi-web",
-  "version": "0.6.12",
+  "version": "0.6.13",
   "description": "Web UI for the pi coding agent",
   "license": "MIT",
   "bin": {
@@ -19,6 +19,8 @@
   "scripts": {
     "dev": "next dev -p 30141",
     "build": "next build --webpack",
+    "dev1": "node bin/dev.js -p 30142 -d yxw_pwd",
+    "start1": "node bin/pi-web.js -p 30141 -d yxw_pwd",
     "start": "next start -p 30141",
     "lint": "eslint .",
     "release": "npm version patch --no-git-tag-version && npm run build && npm publish --access public"

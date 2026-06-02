@@ -3,7 +3,6 @@
 import { useEffect, useState, useCallback, useRef } from "react";
 import type { SessionInfo } from "@/lib/types";
 import { FileExplorer } from "./FileExplorer";
-
 interface Props {
   selectedSessionId: string | null;
   onSelectSession: (session: SessionInfo, isRestore?: boolean) => void;
@@ -160,7 +159,7 @@ function PiAgentTitle() {
 
   const target = showVersion ? `${process.env.NEXT_PUBLIC_APP_VERSION ?? "0.0.0"}p${process.env.NEXT_PUBLIC_PI_VERSION ?? "0.0.0"}` : "Pi Agent Web";
   const display = useScramble(target, scrambling);
-
+  console.log('display',display)
   const triggerScramble = useCallback((toVersion: boolean) => {
     setShowVersion(toVersion);
     setScrambling(true);
@@ -215,6 +214,7 @@ export function SessionSidebar({ selectedSessionId, onSelectSession, onNewSessio
   const explorerRefreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const loadSessions = useCallback(async (showLoading = false) => {
+    console.log('loadSessions')
     try {
       if (showLoading) setLoading(true);
       const res = await fetch("/api/sessions");
@@ -247,6 +247,7 @@ export function SessionSidebar({ selectedSessionId, onSelectSession, onNewSessio
 
   useEffect(() => {
     fetch("/api/home").then((r) => r.json()).then((d: { home?: string }) => {
+      console.log('homeDir',homeDir)
       if (d.home) setHomeDir(d.home);
     }).catch(() => {});
   }, []);
@@ -290,9 +291,11 @@ export function SessionSidebar({ selectedSessionId, onSelectSession, onNewSessio
   }, [customPathValue]);
 
   const handleDefaultCwd = useCallback(async () => {
+    console.log('handleDefaultCwd')
     try {
       const res = await fetch("/api/default-cwd", { method: "POST" });
       const data = await res.json() as { cwd?: string; error?: string };
+      console.log('handleDefaultCwd',data)
       if (data.cwd) {
         setSelectedCwd(data.cwd);
         setDropdownOpen(false);
@@ -325,14 +328,26 @@ export function SessionSidebar({ selectedSessionId, onSelectSession, onNewSessio
     onNewSession?.(tempId, selectedCwd);
   }, [selectedCwd, onNewSession]);
 
-  const recentCwds = getRecentCwds(allSessions);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      handleDefaultCwd();
+    }, 500);
+
+    setDropdownOpen(true)
+    return () => clearTimeout(timer);
+  }, []);
+
+
+  console.log('allSessions',allSessions)
+  const recentCwds = getRecentCwds(allSessions)
+  console.log('recentCwds',recentCwds)
   const filteredSessions = selectedCwd
     ? allSessions.filter((s) => s.cwd === selectedCwd)
     : allSessions;
-
+  console.log('filteredSessions',filteredSessions)
   // Build parent-child tree within the filtered set
   const sessionTree = buildSessionTree(filteredSessions);
-
+  console.log('sessionTree',sessionTree)
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%", overflow: "hidden" }}>
       {/* Header */}
@@ -480,6 +495,7 @@ export function SessionSidebar({ selectedSessionId, onSelectSession, onNewSessio
                 <button
                   key={cwd}
                   onClick={() => {
+                    console.log('*****************************cwd',cwd)
                     setSelectedCwd(cwd);
                     setCustomPathOpen(false);
                     setCustomPathValue("");
